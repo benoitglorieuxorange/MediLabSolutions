@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter, Router, RouterLink } from '@angular/router';
+import { By } from '@angular/platform-browser';
 import { CaseModel } from '../../models/case.model';
 import { CaseService } from '../../services/case.service';
 import { CaseComponent } from './case-component';
@@ -33,7 +35,7 @@ describe('CaseComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CaseComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CaseComponent);
@@ -48,6 +50,18 @@ describe('CaseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('propose les notes du dossier aux administrateurs et aux médecins', () => {
+    const buttons = () => fixture.nativeElement.querySelectorAll('tbody tr:first-child .btn-update');
+    const link = fixture.debugElement.query(By.directive(RouterLink)).injector.get(RouterLink);
+    expect(TestBed.inject(Router).serializeUrl(link.urlTree!)).toBe('/cases/case-1/notes');
+    component.userRole = 'MEDIC';
+    fixture.detectChanges();
+    expect(buttons().length).toBe(1);
+    component.userRole = 'USER';
+    fixture.detectChanges();
+    expect(buttons().length).toBe(0);
   });
 
   it('filtre les noms partiels sans tenir compte de la casse ni des espaces autour', () => {

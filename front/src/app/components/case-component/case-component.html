@@ -24,7 +24,7 @@
           <th scope="col">Prénom</th>
           <th scope="col">Nom</th>
           <th scope="col">Date de naissance</th>
-          <th scope="col">Actions</th>
+          <th scope="col" class="actions-heading">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -34,12 +34,19 @@
             <td>{{ p.lastName }}</td>
             <td>{{ p.dateNaissance | date: 'dd/MM/yyyy' }}</td>
             <td>
-              <button type="button" class="btn-admin" (click)="editCase(p)">Modifier</button>
-              @if (isAdmin) {
-                <button type="button" class="btn-admin" (click)="archiveCase(p)">
-                  Archiver
-                </button>
-              }
+              <div class="case-actions">
+                <button type="button" class="btn-admin" (click)="editCase(p)">Modifier</button>
+                @if (isAdmin) {
+                  <button type="button" class="btn-admin" (click)="archiveCase(p)">
+                    Archiver
+                  </button>
+                }
+                @if (userRole === 'ADMIN' || userRole === 'MEDIC') {
+                  <button type="button" class="btn-update" [routerLink]="['/cases', p.id, 'notes']">
+                    Notes
+                  </button>
+                }
+              </div>
             </td>
           </tr>
         } @empty {

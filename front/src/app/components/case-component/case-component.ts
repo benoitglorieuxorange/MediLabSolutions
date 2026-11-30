@@ -2,13 +2,14 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { CaseService } from '../../services/case.service';
 import { CaseModel, CaseCreateModel } from '../../models/case.model';
 
 @Component({
     standalone: true,
     selector: 'app-case-component',
-    imports: [ReactiveFormsModule, DatePipe],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink],
     styleUrl: './case-component.css',
     templateUrl: './case-component.html',
 })
@@ -19,6 +20,7 @@ export class CaseComponent implements OnInit {
     successMessage = signal<string | null>(null);
 
     // temporaire
+    userRole = 'ADMIN';
     isAdmin = true;
 
     caseList = this.caseService.cases;
