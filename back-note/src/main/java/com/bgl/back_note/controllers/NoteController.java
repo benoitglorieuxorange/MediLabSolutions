@@ -26,11 +26,11 @@ public class NoteController {
         return ResponseEntity.ok(noteService.getAll());
     }
 
-    // Get Note by Id
-    @GetMapping("/{id}")
-    public ResponseEntity<NoteResponseDto> getById(@PathVariable String id) {
-        return ResponseEntity.ok(noteService.getById(id));
-    }
+//    // Get Note by Id
+//    @GetMapping("/patient/{id}")
+//    public ResponseEntity<NoteResponseDto> getById(@PathVariable String id) {
+//        return ResponseEntity.ok(noteService.getById(id));
+//    }
 
     // Create Note
     @PostMapping
@@ -51,7 +51,10 @@ public class NoteController {
         return ResponseEntity.noContent().build();
     }
 
-
-
+    // Get All Notes by Patient ID
+    @GetMapping("/patient/{patientId}")
+    public ResponseEntity<List<NoteResponseDto>> getAllByPatientId(@PathVariable Long patientId) {
+        return ResponseEntity.ok(noteService.getAllByPatientId(patientId));
+    }
 
 }

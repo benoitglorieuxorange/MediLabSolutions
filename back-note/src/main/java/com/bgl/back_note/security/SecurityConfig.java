@@ -43,6 +43,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         //.requestMatchers("/api/notes/**").permitAll()
                         .requestMatchers("/api/notes/**").authenticated()
+                        .requestMatchers("/api/notes/patient/**").authenticated()
                         .anyRequest().authenticated())
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(errorHandler)

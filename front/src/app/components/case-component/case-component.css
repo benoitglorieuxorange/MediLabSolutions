@@ -119,6 +119,17 @@ tbody tr:hover {
 }
 
 /* Boutons du tableau */
+.actions-heading {
+  text-align: right;
+}
+
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .btn-update,
 .btn-admin {
   padding: 0.45rem 0.9rem;

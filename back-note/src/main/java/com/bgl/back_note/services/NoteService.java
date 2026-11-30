@@ -31,6 +31,14 @@ public class NoteService {
                 .collect(Collectors.toList());
     }
 
+    // GetAll Notes by Patient ID
+    public List<NoteResponseDto> getAllByPatientId(Long patientId) {
+        return noteRepository.findByPatientId(patientId).stream()
+                .map(NoteMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+
     // Create Note
     public ResponseRisk create(NoteRequestDto noteRequestDto) {
         NoteEntity note = NoteMapper.toEntity(noteRequestDto);
