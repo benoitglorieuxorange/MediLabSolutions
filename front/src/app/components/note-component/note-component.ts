@@ -83,8 +83,8 @@ export class NoteComponent implements OnInit {
         if (this.editingId() === note.id) {
           this.resetForm();
         }
-        this.errorMessage.set(null);
         this.successMessage.set('Note supprimée.');
+        this.errorMessage.set(null);
       },
       error: () => {
         this.successMessage.set(null);

@@ -15,7 +15,7 @@ spring:
             - id: back-user-users-route
               uri: ${BACK_USER_URI:http://localhost:8081}
               predicates:
-                - Path=/users/**
+                - Path=/api/users/**
             - id: back-user-auth-route
               uri: ${BACK_USER_URI:http://localhost:8081}
               predicates:

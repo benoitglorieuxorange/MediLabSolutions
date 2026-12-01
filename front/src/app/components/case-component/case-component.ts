@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Observable } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CaseService } from '../../services/case.service';
+import { AuthService } from '../../services/auth-service';
 import { CaseModel, CaseCreateModel } from '../../models/case.model';
 
 @Component({
@@ -15,13 +16,14 @@ import { CaseModel, CaseCreateModel } from '../../models/case.model';
 })
 export class CaseComponent implements OnInit {
     private caseService = inject(CaseService);
+    private authService = inject(AuthService);
 
     errorMessage = signal<string | null>(null);
     successMessage = signal<string | null>(null);
 
-    // temporaire
-    userRole = 'ADMIN';
-    isAdmin = true;
+    // Get user role from AuthService
+    userRole = this.authService.getRoles()[0] ?? '';
+    isAdmin = this.userRole === 'ADMIN';
 
     caseList = this.caseService.cases;
     searchForm = new FormGroup({

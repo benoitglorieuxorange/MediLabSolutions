@@ -39,7 +39,7 @@ class UserEntityServiceTest {
 
     @BeforeEach
     void setUp() {
-        userService = new UserService(userRepository, new UserMapper(), passwordEncoder);
+        userService = new UserServiceImp(userRepository, new UserMapper(), passwordEncoder);
     }
 
     @Test
