@@ -19,16 +19,27 @@ export class AuthService {
 
     saveToken(token: string): void {
         localStorage.setItem('token', token);
-        this.isLoggedIn.set(true); // ← met à jour le signal après login
+        this.isLoggedIn.set(true);
     }
 
     getToken(): string | null {
         return localStorage.getItem('token');
     }
 
+
+    private decodePayload(token: string): { exp: number; roles?: string[] } {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(base64));
+    }
+
+    getRoles(): string[] {
+        const token = this.getToken();
+        return token ? this.decodePayload(token).roles ?? [] : [];
+    }
+
     logout(): void {
         localStorage.removeItem('token');
-        this.isLoggedIn.set(false); // ← met à jour le signal après logout
+        this.isLoggedIn.set(false);
     }
 
     isTokenExpired(token: string): boolean {
