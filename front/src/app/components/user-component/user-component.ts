@@ -13,6 +13,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 export class UserComponent implements OnInit {
   private userService = inject(UserService);
 
+  //signals for error and success messages, and user list
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
   userList = this.userService.users;
@@ -20,21 +21,23 @@ export class UserComponent implements OnInit {
   editingId = signal<number | null>(null);
   isEditing = computed(() => this.editingId() !== null);
 
-
   //enum for user roles
   readonly roles: Role[] = ['ADMIN', 'USER', 'MEDIC'];
-
 
   // Form controls for user creation and editing
   userForm = new FormGroup({
     firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
     role: new FormControl<Role>('USER', { nonNullable: true, validators: [Validators.required] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.minLength(8), Validators.maxLength(100)],
+    }),
   });
-
-
 
   ngOnInit(): void {
     this.userService.loadUsers().subscribe({
@@ -59,6 +62,10 @@ export class UserComponent implements OnInit {
 
     const id = this.editingId();
     const userData = this.userForm.getRawValue();
+
+    const { password, ...rest } = this.userForm.value;
+    const payload = password ? { ...rest, password } : rest;
+
     const request$ = id
       ? this.userService.updateUser(id, userData satisfies UpdateUserRequest)
       : this.userService.createUser(userData satisfies CreateUserRequest);
@@ -66,16 +73,17 @@ export class UserComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.resetForm();
-        this.successMessage.set(id ? 'Utilisateur mis à jour avec succès.' : 'Utilisateur créé avec succès.');
+        this.successMessage.set(
+          id ? 'Utilisateur mis à jour avec succès.' : 'Utilisateur créé avec succès.',
+        );
         this.errorMessage.set(null);
       },
       error: () => {
         this.successMessage.set(null);
         this.errorMessage.set('Une erreur est survenue lors de la soumission du formulaire.');
-      }
+      },
     });
   }
-
 
   deleteUser(user: User): void {
     this.userService.deleteUser(user.id).subscribe({
@@ -85,11 +93,10 @@ export class UserComponent implements OnInit {
       },
       error: () => {
         this.successMessage.set(null);
-        this.errorMessage.set('Une erreur est survenue lors de la suppression de l\'utilisateur.');
-      }
+        this.errorMessage.set("Une erreur est survenue lors de la suppression de l'utilisateur.");
+      },
     });
   }
-
 
   resetForm(): void {
     this.editingId.set(null);
@@ -97,7 +104,4 @@ export class UserComponent implements OnInit {
     this.successMessage.set(null);
     this.errorMessage.set(null);
   }
-
-
-
 }

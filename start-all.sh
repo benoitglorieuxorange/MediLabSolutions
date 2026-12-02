@@ -194,6 +194,81 @@ start_dev() {
   fi
 }
 
+stop_dev() {
+  if [[ ! -d "$DEV_DIR" ]]; then
+    echo "[SKIP] containers dev : dossier introuvable ($DEV_DIR)"
+    return
+  fi
+  echo "[STOP] containers dev ($DEV_DIR)"
+  if (cd "$DEV_DIR" && docker compose down); then
+    DEV_STARTED=false
+  else
+    echo "[ERREUR] docker compose down a échoué"
+  fi
+}
+
+list_services() {
+  local module pid state
+  echo
+  printf "%-18s %-10s %s\n" "MODULE" "ÉTAT" "PID"
+  printf "%-18s %-10s %s\n" "------" "----" "---"
+  for module in "${MODULES[@]}"; do
+    pid="${STARTED[$module]:-}"
+    if is_running "$module"; then
+      state="EN COURS"
+    elif [[ -n "$pid" ]]; then
+      state="ARRÊTÉ"   # lancé par le script mais le processus a disparu (crash ?)
+    else
+      state="-"
+    fi
+    printf "%-18s %-10s %s\n" "$module" "$state" "${pid:--}"
+  done
+
+  echo
+  if [[ -d "$DEV_DIR" ]]; then
+    echo "Containers dev :"
+    (cd "$DEV_DIR" && docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}') 2>/dev/null \
+      || echo "  (docker compose indisponible)"
+  fi
+}
+
+show_logs() {
+  local n=${#MODULES[@]} i choice target file
+  echo
+  echo "Logs de quel service ?"
+  for ((i = 0; i < n; i++)); do
+    echo "  $((i + 1)) - ${MODULES[i]}"
+  done
+  echo "  d - containers dev"
+  echo "  q - retour"
+  read -rp "Choix : " choice
+
+  case "$choice" in
+    q|"") return ;;
+    d)
+      [[ -d "$DEV_DIR" ]] || { echo "[SKIP] dossier introuvable ($DEV_DIR)"; return; }
+      echo ">>> docker compose logs -f (Ctrl+C pour revenir au menu)"
+      trap 'true' INT
+      (cd "$DEV_DIR" && docker compose logs -f --tail 50)
+      trap stop_all INT TERM
+      ;;
+    *)
+      if ! [[ "$choice" =~ ^[0-9]+$ ]] || (( choice < 1 || choice > n )); then
+        echo "Choix invalide."; return
+      fi
+      target="${MODULES[choice - 1]}"
+      file="$LOG_DIR/$target.log"
+      [[ -f "$file" ]] || { echo "Pas encore de log pour $target."; return; }
+      echo ">>> tail -f $file (Ctrl+C pour revenir au menu)"
+      trap 'true' INT
+      tail -n 50 -f "$file"
+      trap stop_all INT TERM
+      ;;
+  esac
+}
+
+
+
 stop_all() {
   echo
   echo ">>> Arrêt de tous les services..."
@@ -215,7 +290,10 @@ while true; do
   echo "3 - Redémarrer les services sélectionnés"
   echo "4 - Arrêter les services sélectionnés"
   echo "5 - Démarrer les containers dev"
-  echo "6 - Exit (arrête les services démarrés)"
+  echo "6 - Arrêter les containers dev"
+  echo "7 - Lister les services démarrés"
+  echo "8 - Afficher les logs d'un service"
+  echo "9 - Exit (arrête les services démarrés)"
   echo "=============================="
   read -rp "Choix : " choice
   case "$choice" in
@@ -224,7 +302,10 @@ while true; do
     3) restart_selected ;;
     4) stop_selected ;;
     5) start_dev ;;
-    6) stop_all ;;
+    6) stop_dev ;;
+    7) list_services ;;
+    8) show_logs ;;
+    9) stop_all ;;
     *) echo "Choix invalide." ;;
   esac
 done

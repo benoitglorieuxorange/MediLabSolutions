@@ -106,7 +106,7 @@
           type="password"
           formControlName="password"
           autocomplete="new-password"
-          required
+          [required]="!isEditing()"
         />
         @if (isEditing()) {
           <small class="field-hint">Saisissez le nouveau mot de passe à appliquer à ce compte.</small>

@@ -31,6 +31,7 @@ public class UserServiceImp implements UserService {
 
     // Create
     @Transactional
+    @Override
     public UserResponseDto createUser(UserRequestDto dto) {
         // Check if email already exists
         if (userRepository.existsByEmail(dto.email())) {
@@ -45,12 +46,14 @@ public class UserServiceImp implements UserService {
 
     // GetAll
     @Transactional(readOnly = true)
+    @Override
     public List<UserResponseDto> getAllUser() {
         List<UserEntity> userEntities = userRepository.findAll();
         return userEntities.stream().map(userMapper::toDto).toList();
     }
 
     // GetById
+    @Override
     public UserResponseDto getUserById(Long id) {
         UserEntity userEntity = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
@@ -59,6 +62,7 @@ public class UserServiceImp implements UserService {
 
     // Delete
     @Transactional
+    @Override
     public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
             throw new UserNotFoundException("User not found with id: " + id);
@@ -66,15 +70,35 @@ public class UserServiceImp implements UserService {
         userRepository.deleteById(id);
     }
 
+//    // Update
+//    @Transactional
+//    @Override
+//    public UserResponseDto update(Long id, UserUpdateDto dto) {
+//        if (userRepository.findById(id).isEmpty()) {
+//            throw new UserNotFoundException("User not found with id: " + id);
+//        }
+//        UserEntity userEntity = userRepository.findById(id)
+//                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
+//        userMapper.updateEntity(userEntity, dto);
+//        return userMapper.toDto(userRepository.save(userEntity));
+//    }
+
     // Update
     @Transactional
+    @Override
     public UserResponseDto update(Long id, UserUpdateDto dto) {
-        if (userRepository.findById(id).isEmpty()) {
-            throw new UserNotFoundException("User not found with id: " + id);
-        }
         UserEntity userEntity = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
+
         userMapper.updateEntity(userEntity, dto);
-        return userMapper.toDto(userEntity);
+
+        if (dto.password() != null && !dto.password().isBlank()) {
+            userEntity.setPassword(passwordEncoder.encode(dto.password()));
+        }
+
+        return userMapper.toDto(userRepository.save(userEntity));
     }
+
+
+
 }

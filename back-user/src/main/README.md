@@ -1,4 +1,9 @@
+## Configuration locale
 
+Créer un fichier `.env` à la racine du projet contenant les variables
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
+`SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, `APP_ADMIN_EMAIL` et
+`APP_ADMIN_PASSWORD`. Ce fichier n'est pas versionné.
 
 ## Générer une clé pour JWT_SECRET
 echo "export JWT_SECRET=$(openssl rand -base64 48)" >> ~/.bashrc && source ~/.bashrc
