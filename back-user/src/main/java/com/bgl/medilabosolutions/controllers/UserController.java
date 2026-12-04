@@ -31,7 +31,7 @@ public class UserController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<UserResponseDto> createUser(@Valid @RequestBody UserRequestDto dto) {
+    public ResponseEntity<UserResponseDto> createUser(@RequestBody UserRequestDto dto) {
         UserResponseDto userResponse = userService.createUser(dto);
         return ResponseEntity.ok(userResponse);
     }

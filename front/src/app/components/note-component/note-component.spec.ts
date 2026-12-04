@@ -87,6 +87,20 @@ describe('NoteComponent', () => {
     expect(component.editingId()).toBe('note-3');
   });
 
+  it('enregistre une note sans taille, poids ni analyses', () => {
+    component.noteForm.reset({ patientId: 1, patientNote: 'Note simple' });
+    component.submitForm();
+    const request = http.expectOne('http://localhost:8080/api/notes');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body.patientNote).toBe('Note simple');
+    expect(request.request.body.height).toBeUndefined();
+    request.flush({
+      noteResponseDto: { id: 'note-3', patientId: 1, isSmoker: false, patientNote: 'Note simple' },
+      processResponseDto: { riskState: 'NONE' },
+    });
+    expect(component.successMessage()).toBe('Note créée.');
+  });
+
   it('conserve et affiche une note longue avec ses retours à la ligne', () => {
     const longNote = `${'Observation clinique détaillée. '.repeat(60)}\n\n${'Suivi du patient. '.repeat(40)}`;
     component.noteForm.reset(first);
@@ -161,7 +175,7 @@ describe('NoteComponent', () => {
     component.ngOnInit();
     http.expectOne('http://localhost:8080/api/notes').flush([
       toResponse(first),
-      { ...toResponse(second), riskState: null },
+      { ...toResponse(second), riskState: 'UNKNOWN' as never },
     ]);
 
     expect(component.noteList()).toEqual([first, second]);

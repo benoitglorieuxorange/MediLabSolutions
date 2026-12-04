@@ -15,9 +15,9 @@ public class NoteEntity {
     private Integer height;
     private Integer weight;
     private boolean isSmoker;
-    private double hemoglobin;
-    private double cholesterol;
-    private double microalbumin;
+    private Double hemoglobin;
+    private Double cholesterol;
+    private Double microalbumin;
     private String patientNote;
     private RiskState riskState;
 
@@ -26,7 +26,7 @@ public class NoteEntity {
     public NoteEntity() {
     }
 
-    public NoteEntity(String id, Long patientId, Integer height, Integer weight, boolean isSmoker, double hemoglobin, double cholesterol, double microalbumin, String patientNote, RiskState riskState) {
+    public NoteEntity(String id, Long patientId, Integer height, Integer weight, boolean isSmoker, Double hemoglobin, Double cholesterol, Double microalbumin, String patientNote, RiskState riskState) {
         this.id = id;
         this.patientId = patientId;
         this.height = height;
@@ -79,27 +79,27 @@ public class NoteEntity {
         isSmoker = smoker;
     }
 
-    public double getHemoglobin() {
+    public Double getHemoglobin() {
         return hemoglobin;
     }
 
-    public void setHemoglobin(double hemoglobin) {
+    public void setHemoglobin(Double hemoglobin) {
         this.hemoglobin = hemoglobin;
     }
 
-    public double getCholesterol() {
+    public Double getCholesterol() {
         return cholesterol;
     }
 
-    public void setCholesterol(double cholesterol) {
+    public void setCholesterol(Double cholesterol) {
         this.cholesterol = cholesterol;
     }
 
-    public double getMicroalbumin() {
+    public Double getMicroalbumin() {
         return microalbumin;
     }
 
-    public void setMicroalbumin(double microalbumin) {
+    public void setMicroalbumin(Double microalbumin) {
         this.microalbumin = microalbumin;
     }
 

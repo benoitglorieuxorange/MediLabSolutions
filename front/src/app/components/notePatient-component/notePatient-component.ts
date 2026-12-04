@@ -34,12 +34,12 @@ export class NotePatientComponent implements OnInit {
 
   noteForm = new FormGroup({
     patientId: new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]),
-    height: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-    weight: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    height: new FormControl<number | null>(null, [/* Validators.required, */ Validators.min(0)]),
+    weight: new FormControl<number | null>(null, [/* Validators.required, */ Validators.min(0)]),
     isSmoker: new FormControl(false, { nonNullable: true }),
-    hemoglobin: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-    cholesterol: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
-    microalbumin: new FormControl<number | null>(null, [Validators.required, Validators.min(0)]),
+    hemoglobin: new FormControl<number | null>(null, [/* Validators.required, */ Validators.min(0)]),
+    cholesterol: new FormControl<number | null>(null, [/* Validators.required, */ Validators.min(0)]),
+    microalbumin: new FormControl<number | null>(null, [/* Validators.required, */ Validators.min(0)]),
     patientNote: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
@@ -79,14 +79,22 @@ export class NotePatientComponent implements OnInit {
     this.noteForm.markAllAsTouched();
     const { height, weight, isSmoker, hemoglobin, cholesterol, microalbumin, patientNote } = this.noteForm.getRawValue();
     const patientId = this.patientId();
-    if (this.noteForm.invalid || patientId === null || height === null || weight === null ||
-        hemoglobin === null || cholesterol === null || microalbumin === null) {
+    if (this.noteForm.invalid || patientId === null) {
       this.successMessage.set(null);
       this.errorMessage.set('Veuillez remplir correctement tous les champs obligatoires.');
       return;
     }
 
-    const note: NoteRequest = { patientId, height, weight, isSmoker, hemoglobin, cholesterol, microalbumin, patientNote };
+    const note: NoteRequest = {
+      patientId,
+      height: height ?? undefined,
+      weight: weight ?? undefined,
+      isSmoker,
+      hemoglobin: hemoglobin ?? undefined,
+      cholesterol: cholesterol ?? undefined,
+      microalbumin: microalbumin ?? undefined,
+      patientNote,
+    };
     const id = this.editingId();
     const request = id !== null
       ? this.noteService.updateNote(id, note)

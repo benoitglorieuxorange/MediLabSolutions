@@ -39,12 +39,12 @@ export class NotesPatientService {
       map((notes) =>
         notes.map((response) => {
           if (!response?.id || response.patientId !== Number(patientId) ||
-              !riskStatuses.includes(response.riskState)) {
+              (response.riskState != null && !riskStatuses.includes(response.riskState))) {
             throw new Error('Réponse de note invalide.');
           }
 
           const { riskState, ...note } = response;
-          return { ...note, riskStatus: riskState };
+          return { ...note, riskStatus: riskState ?? null };
         }),
       ),
       tap((notes) => this.notesSignals.set(notes)),

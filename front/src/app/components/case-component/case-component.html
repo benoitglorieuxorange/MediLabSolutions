@@ -24,6 +24,9 @@
           <th scope="col">Prénom</th>
           <th scope="col">Nom</th>
           <th scope="col">Date de naissance</th>
+          @if (isMedic) {
+            <th scope="col">Risque</th>
+          }
           <th scope="col" class="actions-heading">Actions</th>
         </tr>
       </thead>
@@ -33,6 +36,9 @@
             <td>{{ p.firstName }}</td>
             <td>{{ p.lastName }}</td>
             <td>{{ p.dateNaissance | date: 'dd/MM/yyyy' }}</td>
+            @if (isMedic) {
+              <td>{{ riskLabel(p) }}</td>
+            }
             <td>
               <div class="case-actions">
                 <button type="button" class="btn-admin" (click)="editCase(p)">Modifier</button>
@@ -51,7 +57,7 @@
           </tr>
         } @empty {
           <tr>
-            <td colspan="4">{{ caseList().length ? 'Aucun dossier ne correspond à la recherche.' : 'Aucun dossier enregistré.' }}</td>
+            <td [attr.colspan]="isMedic ? 5 : 4">{{ caseList().length ? 'Aucun dossier ne correspond à la recherche.' : 'Aucun dossier enregistré.' }}</td>
           </tr>
         }
       </tbody>

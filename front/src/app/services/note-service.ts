@@ -30,11 +30,11 @@ export class NotesService {
     loadNotes(): Observable<Note[]> {
         return this.http.get<NoteResponse[]>(this.apiUrl).pipe(
             map(notes => notes.map(response => {
-                if (!response?.id || !riskStatuses.includes(response.riskState)) {
+                if (!response?.id || (response.riskState != null && !riskStatuses.includes(response.riskState))) {
                     throw new Error('Réponse de note invalide.');
                 }
                 const { riskState, ...note } = response;
-                return { ...note, riskStatus: riskState };
+                return { ...note, riskStatus: riskState ?? null };
             })),
             tap(notes => this.notesSignal.set(notes))
         );

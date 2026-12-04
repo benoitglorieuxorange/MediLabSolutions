@@ -54,6 +54,8 @@ describe('CaseComponent', () => {
 
   it('propose les notes du dossier aux administrateurs et aux médecins', () => {
     const buttons = () => fixture.nativeElement.querySelectorAll('tbody tr:first-child .btn-update');
+    component.userRole = 'ADMIN';
+    fixture.detectChanges();
     const link = fixture.debugElement.query(By.directive(RouterLink)).injector.get(RouterLink);
     expect(TestBed.inject(Router).serializeUrl(link.urlTree!)).toBe('/cases/case-1/notes');
     component.userRole = 'MEDIC';
@@ -62,6 +64,29 @@ describe('CaseComponent', () => {
     component.userRole = 'USER';
     fixture.detectChanges();
     expect(buttons().length).toBe(0);
+  });
+
+  it('affiche le risque de la dernière note uniquement pour un médecin', () => {
+    const note = (id: string, patientId: number, riskState: string) =>
+      ({ id, patientId, isSmoker: false, patientNote: 'n', riskState });
+    const cells = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tbody tr'))
+      .map(row => row.children[3]?.textContent?.trim());
+
+    expect(fixture.nativeElement.querySelectorAll('thead th').length).toBe(4);
+
+    component.userRole = 'MEDIC';
+    component.ngOnInit();
+    http.expectOne('http://localhost:8080/cases').flush(
+      [{ ...patient, id: '1' }, { ...patient, id: '2' }, { ...patient, id: '3' }]);
+    http.expectOne('http://localhost:8080/api/notes').flush([
+      note('6b11741447b7354c19c072bb', 1, 'IN_DANGER'),
+      note('6b11741447b7354c19c072aa', 1, 'NONE'),
+      note('6b11741447b7354c19c072cc', 3, 'BORDERLINE'),
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('thead th')[3].textContent).toContain('Risque');
+    expect(cells()).toEqual(['En danger', '-', 'Risque limite']);
   });
 
   it('filtre les noms partiels sans tenir compte de la casse ni des espaces autour', () => {

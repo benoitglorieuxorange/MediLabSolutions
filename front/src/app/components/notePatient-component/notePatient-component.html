@@ -35,7 +35,7 @@
             <td>{{ note.hemoglobin }}</td>
             <td>{{ note.cholesterol }}</td>
             <td>{{ note.microalbumin }}</td>
-            <td>{{ riskStatusLabels[note.riskStatus] }}</td>
+            <td>{{ note.riskStatus ? riskStatusLabels[note.riskStatus] : '-' }}</td>
             <td class="note-content">{{ note.patientNote }}</td>
             <td>
               <div class="actions">
@@ -63,23 +63,23 @@
       </div>
       <div class="field">
         <label for="note-height">Taille</label>
-        <input id="note-height" type="number" min="0" step="any" formControlName="height" required />
+        <input id="note-height" type="number" min="0" step="any" formControlName="height" />
       </div>
       <div class="field">
         <label for="note-weight">Poids</label>
-        <input id="note-weight" type="number" min="0" step="any" formControlName="weight" required />
+        <input id="note-weight" type="number" min="0" step="any" formControlName="weight" />
       </div>
       <div class="field">
         <label for="note-hemoglobin">Hémoglobine</label>
-        <input id="note-hemoglobin" type="number" min="0" step="any" formControlName="hemoglobin" required />
+        <input id="note-hemoglobin" type="number" min="0" step="any" formControlName="hemoglobin" />
       </div>
       <div class="field">
         <label for="note-cholesterol">Cholestérol</label>
-        <input id="note-cholesterol" type="number" min="0" step="any" formControlName="cholesterol" required />
+        <input id="note-cholesterol" type="number" min="0" step="any" formControlName="cholesterol" />
       </div>
       <div class="field">
         <label for="note-microalbumin">Microalbumine</label>
-        <input id="note-microalbumin" type="number" min="0" step="any" formControlName="microalbumin" required />
+        <input id="note-microalbumin" type="number" min="0" step="any" formControlName="microalbumin" />
       </div>
     </div>
     <label class="checkbox" for="note-smoker">

@@ -4,6 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Observable } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { CaseService } from '../../services/case.service';
+import { NotesService } from '../../services/note-service';
+import { RiskStatus } from '../../models/noteRequest-model';
 import { AuthService } from '../../services/auth-service';
 import { CaseModel, CaseCreateModel } from '../../models/case.model';
 
@@ -17,6 +19,7 @@ import { CaseModel, CaseCreateModel } from '../../models/case.model';
 export class CaseComponent implements OnInit {
     private caseService = inject(CaseService);
     private authService = inject(AuthService);
+    private notesService = inject(NotesService);
 
     errorMessage = signal<string | null>(null);
     successMessage = signal<string | null>(null);
@@ -24,6 +27,29 @@ export class CaseComponent implements OnInit {
     // Get user role from AuthService
     userRole = this.authService.getRoles()[0] ?? '';
     isAdmin = this.userRole === 'ADMIN';
+
+    readonly riskStatusLabels: Record<RiskStatus, string> = {
+        NONE: 'Aucun risque',
+        BORDERLINE: 'Risque limite',
+        IN_DANGER: 'En danger',
+        EARLY_ONSET: 'Apparition précoce',
+    };
+
+    get isMedic(): boolean {
+        return this.userRole === 'MEDIC';
+    }
+
+    // Dernière note de chaque patient : les ObjectId Mongo sont ordonnés chronologiquement
+    latestRiskByPatient = computed(() => {
+        const latest = new Map<number, { id: string; risk: RiskStatus | null }>();
+        for (const note of this.notesService.notes()) {
+            const current = latest.get(note.patientId);
+            if (!current || note.id > current.id) {
+                latest.set(note.patientId, { id: note.id, risk: note.riskStatus });
+            }
+        }
+        return latest;
+    });
 
     caseList = this.caseService.cases;
     searchForm = new FormGroup({
@@ -58,6 +84,16 @@ export class CaseComponent implements OnInit {
 
     ngOnInit(): void {
         this.caseService.loadCases();
+        if (this.isMedic) {
+            this.notesService.loadNotes().subscribe({
+                error: () => this.errorMessage.set("Impossible de charger les états de risque."),
+            });
+        }
+    }
+
+    riskLabel(caseModel: CaseModel): string {
+        const risk = this.latestRiskByPatient().get(Number(caseModel.id))?.risk;
+        return risk ? this.riskStatusLabels[risk] : '-';
     }
 
     searchCases(): void {

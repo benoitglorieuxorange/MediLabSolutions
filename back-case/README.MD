@@ -7,13 +7,25 @@ travail (format `CLE=valeur`). Ajoutez-y :
 APP_MODE=MOCKUP
 ```
 
-Au démarrage, `MOCKUP` crée 15 dossiers de patients fictifs manquants, sans
-modifier les dossiers existants ni créer de doublons lors des redémarrages.
+Au démarrage, `MOCKUP` crée quatre dossiers de patients fictifs uniquement si
+la table des dossiers est vide. Si elle contient déjà des dossiers, aucun
+dossier n'est ajouté ni modifié.
 Utilisez `APP_MODE=PROD` pour désactiver ce peuplement. Si la variable est
 absente, le mode `PROD` est utilisé par défaut. Une variable d'environnement
 `APP_MODE` définie dans le processus prévaut sur celle du fichier `.env`.
 Dans Docker, transmettez-la par exemple avec `--env-file .env` ; le fichier
 local n'est pas copié dans l'image.
+
+Pour réinitialiser les données de démonstration, ajoutez dans `.env` :
+
+```properties
+SEEDER_RESET=true
+```
+
+**Attention :** en mode `MOCKUP`, cette option supprime tous les dossiers et
+leurs adresses associées, puis recrée les quatre patients à **chaque démarrage**.
+Elle est désactivée par défaut ; remettez `SEEDER_RESET=false` après utilisation
+pour conserver les modifications. Elle n'a aucun effet en mode `PROD`.
 
 ## Requetes Curl
 

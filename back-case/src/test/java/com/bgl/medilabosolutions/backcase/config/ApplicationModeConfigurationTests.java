@@ -1,16 +1,23 @@
 package com.bgl.medilabosolutions.backcase.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import com.bgl.medilabosolutions.backcase.repositories.CaseRepository;
+import com.bgl.medilabosolutions.backcase.seeder.CaseSeeder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 class ApplicationModeConfigurationTests {
@@ -49,6 +56,25 @@ class ApplicationModeConfigurationTests {
         }
     }
 
+    @Test
+    void resetCanBeEnabledInDotenvAndOverriddenByProcessConfiguration() throws IOException {
+        Path dotenv = directory.resolve(".env");
+        Files.writeString(dotenv, "SEEDER_RESET=true\n");
+
+        try (var context = new SpringApplicationBuilder(SeederConfiguration.class)
+                .web(WebApplicationType.NONE)
+                .run("--app.mode=MOCKUP", "--spring.config.import=file:" + dotenv + "[.properties]")) {
+            verify(context.getBean(CaseRepository.class)).deleteAll();
+        }
+
+        try (var context = new SpringApplicationBuilder(SeederConfiguration.class)
+                .web(WebApplicationType.NONE)
+                .run("--app.mode=MOCKUP", "--SEEDER_RESET=false",
+                        "--spring.config.import=file:" + dotenv + "[.properties]")) {
+            verify(context.getBean(CaseRepository.class), never()).deleteAll();
+        }
+    }
+
     private SpringApplicationBuilder application() {
         return new SpringApplicationBuilder(TestConfiguration.class)
                 .web(WebApplicationType.NONE);
@@ -56,5 +82,14 @@ class ApplicationModeConfigurationTests {
 
     @Configuration(proxyBeanMethods = false)
     static class TestConfiguration {
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    @Import(CaseSeeder.class)
+    static class SeederConfiguration {
+        @Bean
+        CaseRepository caseRepository() {
+            return mock(CaseRepository.class);
+        }
     }
 }

@@ -5,8 +5,8 @@ public record ProcessRequestDto(
     Integer height,
     Integer weight,
     boolean isSmoker,
-    double hemoglobin,
-    double cholesterol,
-    double microalbumin,
+    Double hemoglobin,
+    Double cholesterol,
+    Double microalbumin,
     String patientNote
 ) {}

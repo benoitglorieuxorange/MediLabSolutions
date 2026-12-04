@@ -11,14 +11,21 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.Optional;
+
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
 
 
 @Service
 public class ProcessServiceImpl implements ProcessService {
 
+
+    private static final Logger log = LoggerFactory.getLogger(ProcessServiceImpl.class);
+
     private final CaseClientRequest caseRequest;
-    private static final Logger logger = LoggerFactory.getLogger(ProcessServiceImpl.class);
     private final static int MICRO_ALBUMINE_THRESHOLD_LOW = 30;
     private final static int MICRO_ALBUMINE_THRESHOLD_HIGH = 300;
     private final static int HEMOGLOBINE_THRESHOLD = 12;
@@ -27,7 +34,24 @@ public class ProcessServiceImpl implements ProcessService {
     private final static int IMC_THRESHOLD_HIGH = 30;
 
     private enum trigger {
-        Anormal, Cholesterol, Vertiges, Fatigue, Palpitations, Douleurs, Essoufflement, PerteDePoids, SueursNocturnes, Rechute, Anticorps, Vaccination, Allergies, Anticoagulants, Antihypertenseurs, Antidiabetiques, Antidepressifs, Antipsychotiques, Antiviraux
+        HEMOGLOBINE_A1C("Hémoglobine A1C"),
+        MICROALBUMINE("Microalbumine"),
+        TAILLE("Taille"),
+        POIDS("Poids"),
+        FUMEUR("Fumeur"),
+        FUMEUSE("Fumeuse"),
+        ANORMAL("Anormal"),
+        CHOLESTEROL("Cholestérol"),
+        VERTIGES("Vertiges"),
+        RECHUTE("Rechute"),
+        REACTION("Réaction"),
+        ANTICORPS("Anticorps");
+
+        private final String label;
+
+        trigger(String label) {
+            this.label = label;
+        }
     }
 
 
@@ -38,20 +62,22 @@ public class ProcessServiceImpl implements ProcessService {
     @Override
     public ProcessResponseDto getNote(ProcessRequestDto processRequestDto) {
 
-//      logger.info("Processing request: {}", processRequestDto);
 
-        Optional<CaseRequestDto> caseValue = caseRequest.getCaseById(processRequestDto.patientId());
+        CaseRequestDto patient = caseRequest.getCaseById(processRequestDto.patientId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Patient introuvable : " + processRequestDto.patientId()));
 
-        int age = calculAge(caseValue.get().dateNaissance());
 
-        String sexe = caseValue.get().sexe();
+        int age = calculAge(patient.dateNaissance());
+        String sexe = patient.sexe();
 
         int microAlbumineScore = calculMicroAlbumine(processRequestDto.microalbumin());
         int hemoglobineScore = calculHemoglobine(processRequestDto.hemoglobin());
-        int imcScore = calculIMC(processRequestDto.weight(), processRequestDto.height());
+        //int imcScore = calculIMC(processRequestDto.weight(), processRequestDto.height());
         int smokerScore = calculIsSmoker(processRequestDto.isSmoker());
         int occurrenceTriggerScore = calculOccurrenceTrigger(processRequestDto.patientNote());
 
+        Integer imcScore=0;
         int totalScore = microAlbumineScore + hemoglobineScore + imcScore + smokerScore + occurrenceTriggerScore;
 
         if (totalScore == 0){
@@ -101,51 +127,60 @@ public class ProcessServiceImpl implements ProcessService {
         return Period.between(birthDate, LocalDate.now()).getYears();
     }
 
-    private Integer calculMicroAlbumine(Double microAlbumine) {
+    private int calculMicroAlbumine(Double microAlbumine) {
+        if (microAlbumine == null) {
+            return 0; // donnée absente : la règle ne s'applique pas
+        }
         if (microAlbumine < MICRO_ALBUMINE_THRESHOLD_LOW) {
             return 0;
-        } else if (microAlbumine >= MICRO_ALBUMINE_THRESHOLD_LOW && microAlbumine <= MICRO_ALBUMINE_THRESHOLD_HIGH) {
+        } else if (microAlbumine <= MICRO_ALBUMINE_THRESHOLD_HIGH) {
             return 1;
-        } else {
-            return 2;
         }
-    }
-    private Integer calculHemoglobine(Double hemoglobine) {
-        if (hemoglobine < HEMOGLOBINE_THRESHOLD) {
-            return 1;
-        } else {
-            return 0;
-        }
+        return 2;
     }
 
-    private Integer calculIMC(Integer poids, Integer taille) {
-        int imc =  (poids / (taille * taille));
+    private int calculHemoglobine(Double hemoglobine) {
+        if (hemoglobine == null) {
+            return 0;
+        }
+        return hemoglobine < HEMOGLOBINE_THRESHOLD ? 1 : 0;
+    }
+
+    private int calculIMC(Double poids, Double taille) {
+        if (poids == null || taille == null || taille <= 0) {
+            return 0;
+        }
+        double tailleEnMetres = taille / 100.0;
+        double imc = poids / (tailleEnMetres * tailleEnMetres);
+
         if (imc < IMC_THRESHOLD_LOW) {
             return 1;
         } else if (imc < IMC_THRESHOLD_MED) {
             return 0;
         } else if (imc < IMC_THRESHOLD_HIGH) {
             return 1;
-        } else {
-            return 2;
         }
+        return 2;
     }
 
-    private Integer calculIsSmoker(Boolean isSmoker) {
-        if (isSmoker) {
-            return 1;
-        } else {
+    private int calculIsSmoker(Boolean isSmoker) {
+        return Boolean.TRUE.equals(isSmoker) ? 1 : 0;
+    }
+
+    private int calculOccurrenceTrigger(String patientNote) {
+        if (patientNote == null || patientNote.isBlank()) {
             return 0;
         }
-    }
-
-    private Integer calculOccurrenceTrigger(String patientNote) {
+        String note = patientNote.toLowerCase(java.util.Locale.ROOT);
         int occurrence = 0;
         for (trigger t : trigger.values()) {
-            if (patientNote.toLowerCase().contains(t.name().toLowerCase())) {
+            if (note.contains(t.label.toLowerCase(java.util.Locale.ROOT))) {
                 occurrence++;
+
             }
         }
+        //return occurrence;
+        log.info("Occurrence de triggers dans la note du patient : {}", occurrence);
         return occurrence;
     }
 
